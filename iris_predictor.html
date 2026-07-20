@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Iris Classifier</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --iris-900: #241934;
+    --iris-700: #4b3169;
+    --iris-500: #7a54a6;
+    --sage: #8fa377;
+    --cream: #f6f2ea;
+    --paper: #fffdf8;
+    --ink: #2a2320;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding: 48px 20px;
+  }
+
+  .wrap{ max-width: 880px; width:100%; }
+
+  header{ margin-bottom: 40px; }
+
+  .eyebrow{
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 10px;
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(36px, 6vw, 56px);
+    line-height: 1.02;
+    margin: 0 0 14px 0;
+    color: var(--iris-900);
+  }
+
+  h1 em{
+    font-style: italic;
+    font-weight: 500;
+    color: var(--iris-500);
+  }
+
+  .sub{
+    max-width: 520px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #5c5148;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 28px;
+    align-items:start;
+  }
+
+  @media (max-width: 720px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  .panel{
+    background: var(--paper);
+    border: 1px solid #e4dcc9;
+    border-radius: 4px;
+    padding: 32px;
+  }
+
+  .field{ margin-bottom: 26px; }
+  .field:last-child{ margin-bottom: 0; }
+
+  .field-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom: 10px;
+  }
+
+  .field-label{
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--iris-900);
+  }
+
+  .field-value{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--iris-500);
+    min-width: 64px;
+    text-align:right;
+  }
+
+  input[type="range"]{
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #e4dcc9;
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--iris-500);
+    border: 2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--iris-500);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--iris-500);
+    border: 2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--iris-500);
+    cursor: pointer;
+  }
+
+  .range-scale{
+    display:flex;
+    justify-content:space-between;
+    font-size: 10px;
+    color: #a89a86;
+    margin-top: 6px;
+  }
+
+  button{
+    width:100%;
+    margin-top: 30px;
+    padding: 15px;
+    background: var(--iris-900);
+    color: var(--cream);
+    border: none;
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  button:hover{ background: var(--iris-700); }
+  button:disabled{ background: #b8afa2; cursor: default; }
+
+  .result-panel{
+    background: var(--iris-900);
+    color: var(--cream);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    min-height: 420px;
+    position: relative;
+    overflow:hidden;
+  }
+
+  .result-eyebrow{
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 16px;
+  }
+
+  .species-name{
+    font-family:'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 42px;
+    line-height: 1.1;
+    margin: 0 0 8px 0;
+  }
+
+  .species-latin{
+    font-size: 12px;
+    color: #b9a8d6;
+    margin-bottom: 24px;
+  }
+
+  .species-note{
+    font-size: 13px;
+    line-height: 1.7;
+    color: #d8cfe8;
+    max-width: 320px;
+  }
+
+  .placeholder{
+    color: #9788b0;
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 280px;
+  }
+
+  .petal-mark{
+    position:absolute;
+    right: -40px;
+    bottom: -40px;
+    width: 220px;
+    height: 220px;
+    opacity: 0.15;
+  }
+
+  .error{
+    color: #e8a3a3;
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 300px;
+  }
+
+  .status-dot{
+    display:inline-block;
+    width:6px; height:6px;
+    border-radius:50%;
+    margin-right:6px;
+    background:#c9c0af;
+  }
+  .status-row{
+    font-size:11px;
+    color:#8a7d6c;
+    margin-top:22px;
+    display:flex;
+    align-items:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Sepal &amp; petal measurements</div>
+    <h1>What iris is <em>this</em>?</h1>
+    <div class="sub">Move the sliders to match a flower's measurements in centimeters, then classify. A model trained on the classic Iris dataset predicts the species from four dimensions alone.</div>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">Sepal length</span>
+          <span class="field-value" id="val-sl">5.8 cm</span>
+        </div>
+        <input type="range" id="sl" min="4.0" max="8.0" step="0.1" value="5.8">
+        <div class="range-scale"><span>4.0</span><span>8.0</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">Sepal width</span>
+          <span class="field-value" id="val-sw">3.0 cm</span>
+        </div>
+        <input type="range" id="sw" min="2.0" max="4.5" step="0.1" value="3.0">
+        <div class="range-scale"><span>2.0</span><span>4.5</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">Petal length</span>
+          <span class="field-value" id="val-pl">3.8 cm</span>
+        </div>
+        <input type="range" id="pl" min="1.0" max="7.0" step="0.1" value="3.8">
+        <div class="range-scale"><span>1.0</span><span>7.0</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">Petal width</span>
+          <span class="field-value" id="val-pw">1.2 cm</span>
+        </div>
+        <input type="range" id="pw" min="0.1" max="2.5" step="0.1" value="1.2">
+        <div class="range-scale"><span>0.1</span><span>2.5</span></div>
+      </div>
+
+      <button id="classify-btn">Classify flower</button>
+
+      <div class="status-row" id="status-row">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Not connected yet — click classify to check the API</span>
+      </div>
+
+    </div>
+
+    <div class="panel result-panel">
+      <svg class="petal-mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 10 C 65 30, 65 50, 50 90 C 35 50, 35 30, 50 10 Z" fill="#8fa377"/>
+        <path d="M50 10 C 65 30, 65 50, 50 90 C 35 50, 35 30, 50 10 Z" fill="#8fa377" transform="rotate(60 50 50)"/>
+        <path d="M50 10 C 65 30, 65 50, 50 90 C 35 50, 35 30, 50 10 Z" fill="#8fa377" transform="rotate(120 50 50)"/>
+      </svg>
+
+      <div id="result-idle">
+        <div class="result-eyebrow">Prediction</div>
+        <div class="placeholder">Set the four measurements and press classify. The result — species name and a short note — will appear here.</div>
+      </div>
+
+      <div id="result-filled" style="display:none;">
+        <div class="result-eyebrow">Predicted species</div>
+        <div class="species-name" id="species-name">—</div>
+        <div class="species-latin" id="species-latin">Iris —</div>
+        <div class="species-note" id="species-note"></div>
+      </div>
+
+      <div id="result-error" style="display:none;">
+        <div class="result-eyebrow">Couldn't reach the model</div>
+        <div class="error" id="error-text"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "http://127.0.0.1:8000/predict-species";
+
+  const sliders = {
+    sl: document.getElementById('sl'),
+    sw: document.getElementById('sw'),
+    pl: document.getElementById('pl'),
+    pw: document.getElementById('pw'),
+  };
+  const labels = {
+    sl: document.getElementById('val-sl'),
+    sw: document.getElementById('val-sw'),
+    pl: document.getElementById('val-pl'),
+    pw: document.getElementById('val-pw'),
+  };
+
+  Object.keys(sliders).forEach(key => {
+    sliders[key].addEventListener('input', () => {
+      labels[key].textContent = parseFloat(sliders[key].value).toFixed(1) + ' cm';
+    });
+  });
+
+  const speciesInfo = {
+    setosa: {
+      latin: "Iris setosa",
+      note: "Smallest of the three, with notably short, narrow petals. The easiest species for a model to separate from the other two."
+    },
+    versicolor: {
+      latin: "Iris versicolor",
+      note: "Mid-sized petals and sepals — often the trickiest species to distinguish from virginica."
+    },
+    virginica: {
+      latin: "Iris virginica",
+      note: "The largest of the three species, typically with the longest petals and sepals."
+    }
+  };
+
+  const btn = document.getElementById('classify-btn');
+  const statusDot = document.getElementById('status-dot');
+  const statusText = document.getElementById('status-text');
+
+  const resultIdle = document.getElementById('result-idle');
+  const resultFilled = document.getElementById('result-filled');
+  const resultError = document.getElementById('result-error');
+
+  function showIdle(){
+    resultIdle.style.display = 'block';
+    resultFilled.style.display = 'none';
+    resultError.style.display = 'none';
+  }
+  function showFilled(species){
+    resultIdle.style.display = 'none';
+    resultFilled.style.display = 'block';
+    resultError.style.display = 'none';
+    const info = speciesInfo[species] || { latin: 'Iris —', note: '' };
+    document.getElementById('species-name').textContent = species;
+    document.getElementById('species-latin').textContent = info.latin;
+    document.getElementById('species-note').textContent = info.note;
+  }
+  function showError(msg){
+    resultIdle.style.display = 'none';
+    resultFilled.style.display = 'none';
+    resultError.style.display = 'block';
+    document.getElementById('error-text').textContent = msg;
+  }
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = 'Classifying…';
+    statusDot.style.background = '#e0b84a';
+    statusText.textContent = 'Contacting API at ' + API_URL + ' …';
+
+    const payload = {
+      SepalLengthCM: parseFloat(sliders.sl.value),
+      SepalWidthCM: parseFloat(sliders.sw.value),
+      PetalLengthCM: parseFloat(sliders.pl.value),
+      PetalWidthCM: parseFloat(sliders.pw.value),
+    };
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error('Server responded with ' + response.status + ': ' + text);
+      }
+
+      const data = await response.json();
+      showFilled(data.species);
+      statusDot.style.background = '#8fa377';
+      statusText.textContent = 'Connected — last classified successfully';
+
+    } catch (err) {
+      showError(
+        "Couldn't reach " + API_URL + ". Make sure uvicorn is running (app_jolib:api) " +
+        "and that CORSMiddleware is added to your FastAPI app. Details: " + err.message
+      );
+      statusDot.style.background = '#c0524f';
+      statusText.textContent = 'Connection failed';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Classify flower';
+    }
+  });
+</script>
+</body>
+</html>
