@@ -2,8 +2,8 @@ from fastapi import FastAPI
 import joblib  # or pickle
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-#C:\Users\HP\anaconda3\python.exe -m uvicorn app_jolib:api --reload --app-dir "C:\Users\HP\Downloads\code\Notzero\python\practise projects"
-model = joblib.load(r"C:\Users\HP\Downloads\iris_model")
+#C:\Users\HP\anaconda3\python.exe -m uvicorn app_jolib:api --reload --app-dir "C:\Users\HP\Downloads\code\Notzero\python\practise projects\iris model"
+model = joblib.load("iris_model")
 api = FastAPI()
 
 api.add_middleware(
